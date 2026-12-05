@@ -31,6 +31,29 @@ input,select{width:100%;padding:12px 13px;border-radius:10px;border:1px solid #3
 #catalogStatus{font-size:12px;margin:0}.empty{padding:14px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:1050px){#workspace{grid-template-columns:190px minmax(0,1fr)}#browserSide{grid-column:1/-1;position:static;max-height:420px}.browser-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}}
 @media(max-width:680px){header{height:auto;min-height:62px;padding:10px 13px} .logo{font-size:22px}#workspace{display:flex;flex-direction:column;padding:9px;gap:9px;min-height:auto}.center{order:1;padding:11px}.side{position:static;max-height:300px}.center{min-height:0}.screen{min-height:190px}.channel{padding:9px}.head-actions button{padding:8px;font-size:11px}.side-body{max-height:230px}#channelsSide{order:2}#browserSide{order:3}}
+
+/* Inicio visual estilo TV Box */
+#home{max-width:1500px;margin:0 auto;padding:24px 20px 36px}
+.home-kicker{color:#91a8c7;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800;margin:6px 0 10px}
+.home-title{font-size:clamp(24px,4vw,38px);font-weight:900;letter-spacing:-1.2px;margin:0 0 7px}
+.home-sub{color:var(--muted);margin:0 0 22px}
+.home-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:minmax(170px,220px) minmax(145px,185px);gap:14px}
+.home-card{position:relative;overflow:hidden;border:1px solid rgba(174,203,238,.2);border-radius:18px;padding:20px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;background:linear-gradient(135deg,#19385a,#111a2b 72%);box-shadow:0 12px 35px #0005;transition:transform .16s,border-color .16s}
+.home-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.home-card.live{grid-row:span 2;background:radial-gradient(circle at 70% 22%,#28678a 0,transparent 43%),linear-gradient(145deg,#07517b,#111a2b 78%)}
+.home-card.movies{background:radial-gradient(circle at 80% 20%,#8c5735 0,transparent 42%),linear-gradient(145deg,#462d39,#151a2a 80%)}
+.home-card.series{background:radial-gradient(circle at 80% 20%,#654d9d 0,transparent 42%),linear-gradient(145deg,#342c65,#151a2a 80%)}
+.home-card.sports{background:radial-gradient(circle at 80% 20%,#38734d 0,transparent 42%),linear-gradient(145deg,#174d43,#151a2a 80%)}
+.home-card.brand{background:linear-gradient(145deg,#1b2d49,#0c1424);align-items:center;justify-content:center;text-align:center}
+.home-card .tile-icon{font-size:36px;margin-bottom:auto;filter:drop-shadow(0 5px 10px #0007)}
+.home-card .tile-title{font-size:clamp(19px,2.4vw,27px);font-weight:950;letter-spacing:-.5px}
+.home-card .tile-desc{color:#d3e0f0;font-size:12px;margin-top:6px;line-height:1.4}
+.home-card .tile-arrow{position:absolute;right:17px;bottom:17px;font-size:20px;color:#b9eaff}
+.home-card.brand .brand-mark{font-size:clamp(35px,6vw,64px);font-weight:1000;letter-spacing:-4px}.home-card.brand .brand-mark span{color:var(--accent)}
+.home-shortcuts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.home-shortcuts button{background:#14243a}
+#workspace.hidden{display:none!important}
+@media(max-width:760px){#home{padding:16px 12px 24px}.home-grid{grid-template-columns:1fr 1fr;grid-template-rows:190px 150px 150px}.home-card.live{grid-row:span 2}.home-card.brand{display:none}}
+@media(max-width:430px){.home-grid{gap:9px}.home-card{padding:14px;border-radius:14px}.home-card .tile-icon{font-size:28px}.home-card .tile-title{font-size:18px}}
 </style>
 </head>
 <body>
@@ -43,7 +66,18 @@ input,select{width:100%;padding:12px 13px;border-radius:10px;border:1px solid #3
 </section>
 <div id="app" class="hidden">
 <header><div class="logo">ANG<span>.</span>TV</div><div class="head-actions"><button id="adminToggle">Administración</button><button id="exitBtn">Salir</button></div></header>
-<main id="workspace">
+<section id="home">
+ <div class="home-kicker">Tu entretenimiento en un solo lugar</div><h1 class="home-title">Bienvenido a ANG.TV</h1><p class="home-sub">Elegí qué querés ver. Simple, rápido y preparado para control remoto.</p>
+ <div class="home-grid">
+  <button class="home-card live" data-open="live"><span class="tile-icon">📡</span><span class="tile-title">TV EN VIVO</span><span class="tile-desc">Canales nacionales, provinciales e internacionales</span><span class="tile-arrow">›</span></button>
+  <button class="home-card movies" data-open="movies"><span class="tile-icon">🎬</span><span class="tile-title">PELÍCULAS</span><span class="tile-desc">Buscá películas gratuitas y autorizadas</span><span class="tile-arrow">›</span></button>
+  <button class="home-card series" data-open="series"><span class="tile-icon">📺</span><span class="tile-title">SERIES</span><span class="tile-desc">Series y producciones para descubrir</span><span class="tile-arrow">›</span></button>
+  <button class="home-card sports" data-open="sports"><span class="tile-icon">🏆</span><span class="tile-title">DEPORTES</span><span class="tile-desc">Agenda y transmisiones gratuitas autorizadas</span><span class="tile-arrow">›</span></button>
+  <div class="home-card brand"><div class="brand-mark">ANG<span>.</span>TV</div><div class="tile-desc">Tu plataforma de contenidos autorizados</div></div>
+ </div>
+ <div class="home-shortcuts"><button data-open="live">▶ Ver televisión</button><button data-open="movies">🎞 Explorar películas</button><button data-open="series">▣ Explorar series</button></div>
+</section>
+<main id="workspace" class="hidden">
  <aside class="side" id="channelsSide">
   <div class="side-head"><h2>📺 Canales en vivo</h2><p class="muted" style="font-size:11px;margin:0">Todos juntos · desplazate para recorrerlos</p></div>
   <div class="side-body" id="channelList"><div class="empty">Cargando canales...</div></div>
@@ -87,12 +121,12 @@ function normalizeItem(item){
 }
 function activate(){
  if($('accessPin').value.trim()!==DEMO_PIN){$('gateError').textContent='PIN incorrecto. Revisá el código e intentá nuevamente.';$('gateError').classList.remove('hidden');return;}
- $('gate').classList.add('hidden');$('app').classList.remove('hidden');loadCatalog();
+ $('gate').classList.add('hidden');$('app').classList.remove('hidden');$('home').classList.remove('hidden');$('workspace').classList.add('hidden');$('admin').classList.add('hidden');loadCatalog();
 }
 $('activateBtn').addEventListener('click',activate);$('accessPin').addEventListener('keydown',e=>{if(e.key==='Enter')activate();});
 $('exitBtn').addEventListener('click',()=>{stopPlayer();$('app').classList.add('hidden');$('gate').classList.remove('hidden');$('accessPin').value='';});
-$('adminToggle').addEventListener('click',()=>{$('workspace').classList.add('hidden');$('admin').classList.remove('hidden');renderAdmin();});
-$('backBtn').addEventListener('click',()=>{$('admin').classList.add('hidden');$('workspace').classList.remove('hidden');});
+$('adminToggle').addEventListener('click',()=>{$('home').classList.add('hidden');$('workspace').classList.add('hidden');$('admin').classList.remove('hidden');renderAdmin();});
+$('backBtn').addEventListener('click',()=>{$('admin').classList.add('hidden');$('home').classList.remove('hidden');$('workspace').classList.add('hidden');});
 $('searchBox').addEventListener('input',renderCatalog);
 $('filterRow').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;$('filterRow').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderCatalog();}));
 async function loadCatalog(){
@@ -110,6 +144,14 @@ async function loadCatalog(){
  const first=items.find(x=>x.category==='live');
  if(first)play(first);
 }
+document.querySelectorAll('[data-open]').forEach(tile=>tile.addEventListener('click',()=>{
+ const section=tile.dataset.open;$('home').classList.add('hidden');$('admin').classList.add('hidden');$('workspace').classList.remove('hidden');
+ activeFilter=section==='movies'?'movies':section==='series'?'series':'all';
+ $('filterRow').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.filter===activeFilter));
+ if(section==='sports'){$('playingTitle').textContent='Deportes en ANG.TV';$('playingSub').textContent='Agenda y fuentes gratuitas autorizadas';showScreenMessage('Deportes en preparación','Estamos preparando esta sección para mostrar eventos y transmisiones deportivas gratuitas y autorizadas.');$('playerHelp').textContent='Todavía no hay transmisiones deportivas cargadas.';}
+ else if(section==='live'){const first=items.find(x=>x.category==='live');if(first)play(first);else showScreenMessage('TV en vivo','Todavía no hay canales cargados.');}
+ renderCatalog();
+}));
 function renderChannels(){
  const list=$('channelList');list.innerHTML='';const q=$('searchBox').value.trim().toLowerCase();
  const rows=items.filter(x=>x.category==='live'&&(!q||(x.name+' '+x.description).toLowerCase().includes(q)));
