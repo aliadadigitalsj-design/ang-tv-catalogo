@@ -76,7 +76,7 @@ function save(){localStorage.setItem(key,JSON.stringify(items));render();renderA
 function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');if(['live','movies','series'].includes(id))render();if(id==='admin')renderAdmin();clearError();}
 function normalizeItem(item){
  const category=item.category==='tv'||item.type==='live'?'live':(['movies','series'].includes(item.category)?item.category:(item.type==='movie'?'movies':item.type==='series'?'series':null));
- if(!category||!item.url)return null;
+ if(!category||!item.url||item.enabled===false)return null;
  return {id:item.id||item.url,name:item.name||item.title||'Contenido sin título',url:item.url,category,kind:item.playback==='official-site'?'official':(item.kind||(item.type==='live'?'embed':'embed')),description:item.description||'',source:item.source||''};
 }
 function render(){
@@ -87,14 +87,19 @@ function render(){
 }
 function renderAdmin(){const list=$('adminList');list.innerHTML='';if(!items.length){list.innerHTML='<p class="muted">No hay contenido agregado.</p>';return;}
  items.forEach((item,index)=>{const card=document.createElement('div');card.className='item';const title=document.createElement('h3');title.textContent=item.name;const desc=document.createElement('p');desc.className='muted';desc.textContent=item.category;const del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>{items.splice(index,1);save();};card.append(title,desc,del);list.append(card);});}
-async function loadAutomaticCatalog(){const status=$('catalogStatus');status.textContent='Conectando con el catálogo...';render();renderAdmin();
- try{const response=await fetch(CATALOG_URL,{cache:'no-store'});if(!response.ok)throw new Error('GitHub respondió '+response.status);const catalog=await response.json();if(!Array.isArray(catalog))throw new Error('catalog.json debe contener una lista.');
- let added=0,updated=0;catalog.forEach(raw=>{const item=normalizeItem(raw);if(!item)return;const existingIndex=items.findIndex(old=>old.id===item.id);if(existingIndex===-1){items.push(item);added++;}else{items[existingIndex]={...items[existingIndex],...item};updated++;}});
- localStorage.setItem(key,JSON.stringify(items));render();renderAdmin();status.textContent='Catálogo conectado correctamente. '+(added?added+' contenido(s) nuevo(s).':'No hay novedades.')+(updated?' Se actualizaron '+updated+' fuente(s).':'');}
- catch(error){console.error(error);status.textContent='No se pudo actualizar el catálogo. Se conserva el contenido guardado.';showError('Error del catálogo: '+error.message+'. Revisá la conexión a internet y el archivo catalog.json de GitHub.');}}
+async function loadAutomaticCatalog(){const status=$('catalogStatus');status.textContent='Actualizando canales, películas y series...';render();renderAdmin();
+ try{const response=await fetch(CATALOG_URL+'?v=20261205',{cache:'no-store'});if(!response.ok)throw new Error('GitHub respondió '+response.status);const catalog=await response.json();if(!Array.isArray(catalog))throw new Error('catalog.json debe contener una lista.');
+ const official=catalog.filter(raw=>raw.enabled!==false).map(normalizeItem).filter(Boolean);
+ if(!official.length)throw new Error('No hay contenidos habilitados en catalog.json.');
+ items=[...items.filter(item=>item.localOnly===true),...official];
+ localStorage.setItem(key,JSON.stringify(items));render();renderAdmin();
+ const liveCount=official.filter(item=>item.category==='live').length,movieCount=official.filter(item=>item.category==='movies').length,seriesCount=official.filter(item=>item.category==='series').length;
+ status.textContent='Catálogo actualizado: '+liveCount+' opciones de TV en vivo, '+movieCount+' de películas y '+seriesCount+' de series.';
+ }
+ catch(error){console.error(error);status.textContent='No se pudo actualizar el catálogo. Se conserva el contenido local.';showError('Error del catálogo: '+error.message+'. Revisá la conexión a internet y catalog.json en GitHub.');}}
 function addItem(){const name=$('name').value.trim(),url=$('url').value.trim(),category=$('category').value,kind=$('kind').value;if(!name||!url){alert('Completá el nombre y la URL.');return;}
  try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();}catch(e){alert('Ingresá una URL válida que empiece con https:// o http://');return;}
- if(items.some(x=>x.url===url)){alert('Ese enlace ya está en el catálogo.');return;}items.push({id:url,name,url,category,kind});save();$('name').value='';$('url').value='';alert('Contenido agregado correctamente.');show('admin');}
+ if(items.some(x=>x.url===url)){alert('Ese enlace ya está en el catálogo.');return;}items.push({id:url,name,url,category,kind,localOnly:true});save();$('name').value='';$('url').value='';alert('Contenido agregado correctamente.');show('admin');}
 $('addBtn').addEventListener('click',addItem);
 function play(item){show('player');$('playingTitle').textContent=item.name;const video=$('video'),frame=$('frame'),help=$('playerHelp');video.pause();video.removeAttribute('src');video.load();frame.src='';
  if(item.kind==='official'){video.classList.add('hidden');frame.classList.add('hidden');help.textContent='Esta fuente no permite reproducirse dentro de ANG.TV. Se abrirá la transmisión en la página oficial del canal.';const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Abrir '+item.name+' en el sitio oficial';link.style='display:inline-block;margin-top:12px;padding:12px 16px;background:#087eae;color:white;border-radius:9px;text-decoration:none;font-weight:bold';help.appendChild(document.createElement('br'));help.appendChild(link);return;}if(item.kind==='video'){frame.classList.add('hidden');video.classList.remove('hidden');video.src=item.url;video.play().catch(()=>{help.textContent='El navegador no pudo iniciar el video automáticamente. Pulsá reproducir.';});help.textContent='Si no reproduce, verificá que el enlace sea un archivo MP4 o WebM accesible.';}
