@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ANG.TV</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#141c2e;--accent:#37c6ff;--muted:#a9b5ca}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f7ff;font:16px Arial,sans-serif}
+header{padding:18px 5vw;background:#10182a;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:800;color:var(--accent)}nav{display:flex;gap:8px;flex-wrap:wrap}
+button{background:#22314c;color:white;border:0;padding:11px 15px;border-radius:9px;cursor:pointer;font-weight:700}button:hover{background:#2d456b}
+.primary{background:#087eae}main{max-width:1100px;margin:24px auto;padding:0 18px}.panel{background:var(--panel);border:1px solid #26334d;border-radius:15px;padding:20px;margin:16px 0}
+h1,h2{margin-top:0}.muted{color:var(--muted);line-height:1.5}input,select{width:100%;padding:12px;border-radius:8px;border:1px solid #40506d;background:#0d1423;color:white;margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.item{background:#0e1627;border:1px solid #2a3852;padding:15px;border-radius:12px}.item h3{margin:0 0 8px}.item button{margin-top:10px}
+.player{width:100%;aspect-ratio:16/9;background:#000;border:0;border-radius:12px}.hidden{display:none!important}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.notice{padding:12px;background:#10283a;border-left:4px solid var(--accent);border-radius:8px}.error{padding:12px;background:#3b1720;border-left:4px solid #ff657a;border-radius:8px;color:#ffe8ec;margin:12px 0}
+#gate{max-width:480px;margin:9vh auto;padding:28px;background:var(--panel);border:1px solid #26334d;border-radius:16px}#gate .logo{margin-bottom:18px}footer{text-align:center;color:var(--muted);padding:28px}
+</style>
+</head>
+<body>
+<section id="gate">
+ <div class="logo">ANG.TV</div>
+ <h1>Activar pantalla</h1>
+ <p class="muted">Ingresá el PIN de demostración para entrar a tu plataforma.</p>
+ <label for="accessPin">PIN de acceso</label>
+ <input id="accessPin" type="password" inputmode="numeric" autocomplete="off" placeholder="Ingresá el PIN" maxlength="12">
+ <button class="primary" id="activateBtn" type="button">Activar</button>
+ <p id="gateError" class="error hidden" role="alert"></p>
+ <p class="muted">Modo demostración local. El control real de dispositivos requiere conectar un servidor.</p>
+</section>
+<div id="app" class="hidden">
+<header>
+ <div class="logo">ANG.TV</div>
+ <nav>
+  <button type="button" data-page="home">Inicio</button><button type="button" data-page="live">TV en vivo</button>
+  <button type="button" data-page="movies">Películas</button><button type="button" data-page="series">Series</button>
+  <button type="button" data-page="admin">Administración</button><button type="button" id="exitBtn">Salir</button>
+ </nav>
+</header>
+<main>
+ <section id="home" class="panel"><h1>Bienvenido a ANG.TV</h1><p class="muted">Tu plataforma de contenidos autorizados.</p><div class="notice">Elegí TV en vivo, Películas o Series. Para administrar el catálogo, entrá en Administración.</div><p id="catalogStatus" class="muted">Conectando con el catálogo...</p><div id="appError" class="error hidden" role="alert"></div></section>
+ <section id="player" class="panel hidden"><div class="row" style="align-items:center"><div><h2 id="playingTitle">Reproductor ANG.TV</h2><p class="muted">Reproducción de contenido autorizado.</p></div><div style="flex:0 0 auto"><button type="button" onclick="closePlayer()">Cerrar reproductor</button></div></div><video id="video" class="player hidden" controls playsinline></video><iframe id="frame" class="player hidden" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Reproductor de contenido"></iframe><p id="playerHelp" class="muted"></p></section>
+ <section id="live" class="panel hidden"><h2>📺 TV en vivo</h2><div id="liveList" class="grid"></div></section>
+ <section id="movies" class="panel hidden"><h2>🎬 Películas</h2><div id="movieList" class="grid"></div></section>
+ <section id="series" class="panel hidden"><h2>📚 Series</h2><div id="seriesList" class="grid"></div></section>
+ <section id="admin" class="panel hidden"><h2>Administración de contenido</h2><p class="muted">Agregá solamente contenido propio, libre o con permiso de uso.</p>
+  <label>Nombre del contenido</label><input id="name" placeholder="Nombre del canal o contenido">
+  <div class="row"><div><label>Categoría</label><select id="category"><option value="live">TV en vivo</option><option value="movies">Películas</option><option value="series">Series</option></select></div><div><label>Tipo de enlace</label><select id="kind"><option value="embed">Enlace de inserción</option><option value="video">Video directo MP4 o WebM</option></select></div></div>
+  <label>URL autorizada</label><input id="url" placeholder="https://..."><button class="primary" type="button" id="addBtn">Agregar al catálogo</button>
+  <h3 style="margin-top:24px">Contenido agregado</h3><div id="adminList" class="grid"></div>
+  <div class="notice" style="margin-top:20px"><b>Estado de activación:</b> PIN 2468 habilita esta demostración en este navegador. Los códigos multi-dispositivo, vencimientos y bloqueos todavía deben conectarse a un servidor para ser seguros y compartidos.</div>
+ </section>
+</main>
+<footer>ANG.TV · Prototipo gratuito · Contenido autorizado</footer>
+</div>
+<script>
+const DEMO_PIN='2468';
+const key='angtv_items_v2';
+const CATALOG_URL='https://raw.githubusercontent.com/aliadadigitalsj-design/ang-tv-catalogo/main/catalog.json';
+let items=[];
+try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))items=saved;}catch(e){items=[];}
+const $=id=>document.getElementById(id);
+function showError(message){$('appError').textContent=message;$('appError').classList.remove('hidden');}
+function clearError(){$('appError').textContent='';$('appError').classList.add('hidden');}
+function activate(){
+ const pin=$('accessPin').value.trim();
+ if(pin!==DEMO_PIN){$('gateError').textContent='PIN incorrecto. Revisá el código e intentá nuevamente.';$('gateError').classList.remove('hidden');return;}
+ $('gateError').classList.add('hidden');$('gate').classList.add('hidden');$('app').classList.remove('hidden');show('home');loadAutomaticCatalog();
+}
+$('activateBtn').addEventListener('click',activate);
+$('accessPin').addEventListener('keydown',e=>{if(e.key==='Enter')activate();});
+$('exitBtn').addEventListener('click',()=>{$('app').classList.add('hidden');$('gate').classList.remove('hidden');$('accessPin').value='';});
+document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>show(btn.dataset.page)));
+function save(){localStorage.setItem(key,JSON.stringify(items));render();renderAdmin();}
+function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');if(['live','movies','series'].includes(id))render();if(id==='admin')renderAdmin();clearError();}
+function normalizeItem(item){
+ const category=item.category==='tv'||item.type==='live'?'live':(['movies','series'].includes(item.category)?item.category:(item.type==='movie'?'movies':item.type==='series'?'series':null));
+ if(!category||!item.url)return null;
+ return {id:item.id||item.url,name:item.name||item.title||'Contenido sin título',url:item.url,category,kind:item.kind||(item.type==='live'?'embed':'embed'),description:item.description||'',source:item.source||''};
+}
+function render(){
+ const targets={live:'liveList',movies:'movieList',series:'seriesList'};
+ Object.entries(targets).forEach(([cat,target])=>{const list=$(target);list.innerHTML='';const rows=items.filter(x=>x.category===cat);
+ if(!rows.length){list.innerHTML='<p class="muted">Todavía no hay contenido en esta sección.</p>';return;}
+ rows.forEach(item=>{const card=document.createElement('div');card.className='item';const title=document.createElement('h3');title.textContent=item.name;const desc=document.createElement('p');desc.className='muted';desc.textContent=item.description||(item.kind==='video'?'Video directo':'Fuente autorizada');const btn=document.createElement('button');btn.className='primary';btn.textContent='Abrir contenido';btn.onclick=()=>play(item);card.append(title,desc,btn);list.append(card);});});
+}
+function renderAdmin(){const list=$('adminList');list.innerHTML='';if(!items.length){list.innerHTML='<p class="muted">No hay contenido agregado.</p>';return;}
+ items.forEach((item,index)=>{const card=document.createElement('div');card.className='item';const title=document.createElement('h3');title.textContent=item.name;const desc=document.createElement('p');desc.className='muted';desc.textContent=item.category;const del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>{items.splice(index,1);save();};card.append(title,desc,del);list.append(card);});}
+async function loadAutomaticCatalog(){const status=$('catalogStatus');status.textContent='Conectando con el catálogo...';render();renderAdmin();
+ try{const response=await fetch(CATALOG_URL,{cache:'no-store'});if(!response.ok)throw new Error('GitHub respondió '+response.status);const catalog=await response.json();if(!Array.isArray(catalog))throw new Error('catalog.json debe contener una lista.');
+ let added=0;catalog.forEach(raw=>{const item=normalizeItem(raw);if(item&&!items.some(old=>old.url===item.url)){items.push(item);added++;}});
+ localStorage.setItem(key,JSON.stringify(items));render();renderAdmin();status.textContent='Catálogo conectado correctamente. '+(added?added+' contenido(s) nuevo(s).':'No hay novedades.');}
+ catch(error){console.error(error);status.textContent='No se pudo actualizar el catálogo. Se conserva el contenido guardado.';showError('Error del catálogo: '+error.message+'. Revisá la conexión a internet y el archivo catalog.json de GitHub.');}}
+function addItem(){const name=$('name').value.trim(),url=$('url').value.trim(),category=$('category').value,kind=$('kind').value;if(!name||!url){alert('Completá el nombre y la URL.');return;}
+ try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();}catch(e){alert('Ingresá una URL válida que empiece con https:// o http://');return;}
+ if(items.some(x=>x.url===url)){alert('Ese enlace ya está en el catálogo.');return;}items.push({id:url,name,url,category,kind});save();$('name').value='';$('url').value='';alert('Contenido agregado correctamente.');show('admin');}
+$('addBtn').addEventListener('click',addItem);
+function play(item){show('player');$('playingTitle').textContent=item.name;const video=$('video'),frame=$('frame'),help=$('playerHelp');video.pause();video.removeAttribute('src');video.load();frame.src='';
+ if(item.kind==='video'){frame.classList.add('hidden');video.classList.remove('hidden');video.src=item.url;video.play().catch(()=>{help.textContent='El navegador no pudo iniciar el video automáticamente. Pulsá reproducir.';});help.textContent='Si no reproduce, verificá que el enlace sea un archivo MP4 o WebM accesible.';}
+ else{video.classList.add('hidden');frame.classList.remove('hidden');frame.src=item.url;help.textContent='Si la fuente no permite inserción, abrila desde su sitio oficial.';}}
+function closePlayer(){const video=$('video');video.pause();video.removeAttribute('src');video.load();$('frame').src='';show('home');}
+render();renderAdmin();
+</script>
+</body>
+</html>
