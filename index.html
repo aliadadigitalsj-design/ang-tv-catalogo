@@ -172,7 +172,7 @@ async function loadCatalog(){
 }
 document.querySelectorAll('[data-open]').forEach(tile=>tile.addEventListener('click',()=>{
  const section=tile.dataset.open;$('home').classList.add('hidden');$('admin').classList.add('hidden');$('workspace').classList.remove('hidden');
- $('workspace').classList.toggle('view-live',section==='live'||section==='sports');$('workspace').classList.toggle('view-library',section==='movies'||section==='series');
+ $('workspace').classList.toggle('view-live',section==='live'||section==='sports');$('workspace').classList.toggle('view-library',section==='movies'||section==='series');$('browserSide').classList.toggle('hidden',section==='live'||section==='sports');$('channelsSide').classList.toggle('hidden',section==='movies'||section==='series');$('tvNav').classList.toggle('hidden',section==='movies'||section==='series');
  activeFilter=section==='movies'?'movies':section==='series'?'series':'all';
  $('filterRow').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.filter===activeFilter));
  if(section==='sports'){$('playingTitle').textContent='Deportes en ANG.TV';$('playingSub').textContent='Agenda y fuentes gratuitas autorizadas';showScreenMessage('Deportes en preparación','Estamos preparando esta sección para mostrar eventos y transmisiones deportivas gratuitas y autorizadas.');$('playerHelp').textContent='Todavía no hay transmisiones deportivas cargadas.';}
@@ -181,9 +181,9 @@ document.querySelectorAll('[data-open]').forEach(tile=>tile.addEventListener('cl
 }));
 document.querySelectorAll('[data-tvnav]').forEach(btn=>btn.addEventListener('click',()=>{
  const section=btn.dataset.tvnav;document.querySelectorAll('[data-tvnav]').forEach(x=>x.classList.toggle('active',x===btn));
- if(section==='movies'||section==='series'){$('workspace').classList.remove('view-live');$('workspace').classList.add('view-library');activeFilter=section;}
- else if(section==='sports'){showScreenMessage('Deportes en ANG.TV','Estamos preparando esta sección para mostrar eventos y transmisiones deportivas gratuitas y autorizadas.');$('playingTitle').textContent='Deportes en ANG.TV';$('playingSub').textContent='Agenda y transmisiones autorizadas';}
- else {$('workspace').classList.add('view-live');$('workspace').classList.remove('view-library');activeFilter='all';}
+ if(section==='movies'||section==='series'){$('workspace').classList.remove('view-live');$('workspace').classList.add('view-library');$('browserSide').classList.remove('hidden');$('channelsSide').classList.add('hidden');$('tvNav').classList.add('hidden');activeFilter=section;}
+ else if(section==='sports'){$('browserSide').classList.add('hidden');$('channelsSide').classList.remove('hidden');$('tvNav').classList.remove('hidden');showScreenMessage('Deportes en ANG.TV','Estamos preparando esta sección para mostrar eventos y transmisiones deportivas gratuitas y autorizadas.');$('playingTitle').textContent='Deportes en ANG.TV';$('playingSub').textContent='Agenda y transmisiones autorizadas';}
+ else {$('workspace').classList.add('view-live');$('workspace').classList.remove('view-library');$('browserSide').classList.add('hidden');$('channelsSide').classList.remove('hidden');$('tvNav').classList.remove('hidden');activeFilter='all';}
  $('filterRow').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.filter===activeFilter));renderCatalog();renderChannels();
 }));
 function renderChannels(){
