@@ -54,6 +54,31 @@ input,select{width:100%;padding:12px 13px;border-radius:10px;border:1px solid #3
 #workspace.hidden{display:none!important}
 @media(max-width:760px){#home{padding:16px 12px 24px}.home-grid{grid-template-columns:1fr 1fr;grid-template-rows:190px 150px 150px}.home-card.live{grid-row:span 2}.home-card.brand{display:none}}
 @media(max-width:430px){.home-grid{gap:9px}.home-card{padding:14px;border-radius:14px}.home-card .tile-icon{font-size:28px}.home-card .tile-title{font-size:18px}}
+
+/* Vista TV tipo Xuper: navegacion izquierda, pantalla central y canales a la derecha */
+#tvNav{display:none}
+#workspace.view-live{grid-template-columns:160px minmax(0,1fr) 220px;align-items:stretch}
+#workspace.view-live #tvNav{display:flex;grid-column:1;grid-row:1;position:sticky;top:84px;max-height:calc(100vh - 100px)}
+#workspace.view-live #channelsSide{grid-column:3;grid-row:1;max-height:calc(100vh - 100px)}
+#workspace.view-live .center{grid-column:2;grid-row:1;min-height:calc(100vh - 100px);justify-content:flex-start;padding:18px}
+#workspace.view-live #browserSide{display:none}
+#tvNav .side-body{display:flex;flex-direction:column;gap:7px}
+.tv-nav-btn{width:100%;text-align:left;background:transparent;border:1px solid transparent;padding:12px 10px;border-radius:10px;font-size:13px}
+.tv-nav-btn.active{background:linear-gradient(100deg,#087eae,#3152a1);border-color:#42d5ff}
+#workspace.view-library{grid-template-columns:minmax(0,1fr) minmax(260px,340px)}
+#workspace.view-library #tvNav,#workspace.view-library #channelsSide{display:none}
+#workspace.view-library .center{grid-column:1;grid-row:1}
+#workspace.view-library #browserSide{display:flex;grid-column:2;grid-row:1}
+@media(max-width:760px){
+ #workspace.view-live{display:grid;grid-template-columns:1fr 145px;padding:9px;gap:8px}
+ #workspace.view-live #tvNav{grid-column:1/-1;grid-row:1;position:static;max-height:none}
+ #workspace.view-live #tvNav .side-body{flex-direction:row;overflow-x:auto;overflow-y:hidden}
+ #workspace.view-live .tv-nav-btn{white-space:nowrap;width:auto;flex:0 0 auto}
+ #workspace.view-live .center{grid-column:1/-1;grid-row:2;min-height:0}
+ #workspace.view-live #channelsSide{grid-column:1/-1;grid-row:3;position:static;max-height:260px}
+ #workspace.view-library{display:flex;flex-direction:column}
+ #workspace.view-library #browserSide{display:flex;position:static;max-height:400px}
+}
 </style>
 </head>
 <body>
@@ -77,7 +102,8 @@ input,select{width:100%;padding:12px 13px;border-radius:10px;border:1px solid #3
  </div>
  <div class="home-shortcuts"><button data-open="live">▶ Ver televisión</button><button data-open="movies">🎞 Explorar películas</button><button data-open="series">▣ Explorar series</button></div>
 </section>
-<main id="workspace" class="hidden">
+<main id="workspace" class="hidden view-live"><aside class="side" id="tvNav"><div class="side-head"><div class="logo" style="font-size:19px">ANG<span>.</span>TV</div><p class="muted" style="font-size:11px;margin:5px 0 0">MENÚ PRINCIPAL</p></div><div class="side-body"><button class="tv-nav-btn active" data-tvnav="live">📡 TV</button><button class="tv-nav-btn" data-tvnav="featured">★ DESTACADOS</button><button class="tv-nav-btn" data-tvnav="movies">🎬 PELÍCULAS</button><button class="tv-nav-btn" data-tvnav="series">▣ SERIES</button><button class="tv-nav-btn" data-tvnav="sports">🏆 DEPORTES</button><button class="tv-nav-btn" data-tvnav="explore">⌕ EXPLORAR</button></div></aside>
+
  <aside class="side" id="channelsSide">
   <div class="side-head"><h2>📺 Canales en vivo</h2><p class="muted" style="font-size:11px;margin:0">Todos juntos · desplazate para recorrerlos</p></div>
   <div class="side-body" id="channelList"><div class="empty">Cargando canales...</div></div>
@@ -146,11 +172,19 @@ async function loadCatalog(){
 }
 document.querySelectorAll('[data-open]').forEach(tile=>tile.addEventListener('click',()=>{
  const section=tile.dataset.open;$('home').classList.add('hidden');$('admin').classList.add('hidden');$('workspace').classList.remove('hidden');
+ $('workspace').classList.toggle('view-live',section==='live'||section==='sports');$('workspace').classList.toggle('view-library',section==='movies'||section==='series');
  activeFilter=section==='movies'?'movies':section==='series'?'series':'all';
  $('filterRow').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.filter===activeFilter));
  if(section==='sports'){$('playingTitle').textContent='Deportes en ANG.TV';$('playingSub').textContent='Agenda y fuentes gratuitas autorizadas';showScreenMessage('Deportes en preparación','Estamos preparando esta sección para mostrar eventos y transmisiones deportivas gratuitas y autorizadas.');$('playerHelp').textContent='Todavía no hay transmisiones deportivas cargadas.';}
  else if(section==='live'){const first=items.find(x=>x.category==='live');if(first)play(first);else showScreenMessage('TV en vivo','Todavía no hay canales cargados.');}
  renderCatalog();
+}));
+document.querySelectorAll('[data-tvnav]').forEach(btn=>btn.addEventListener('click',()=>{
+ const section=btn.dataset.tvnav;document.querySelectorAll('[data-tvnav]').forEach(x=>x.classList.toggle('active',x===btn));
+ if(section==='movies'||section==='series'){$('workspace').classList.remove('view-live');$('workspace').classList.add('view-library');activeFilter=section;}
+ else if(section==='sports'){showScreenMessage('Deportes en ANG.TV','Estamos preparando esta sección para mostrar eventos y transmisiones deportivas gratuitas y autorizadas.');$('playingTitle').textContent='Deportes en ANG.TV';$('playingSub').textContent='Agenda y transmisiones autorizadas';}
+ else {$('workspace').classList.add('view-live');$('workspace').classList.remove('view-library');activeFilter='all';}
+ $('filterRow').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.filter===activeFilter));renderCatalog();renderChannels();
 }));
 function renderChannels(){
  const list=$('channelList');list.innerHTML='';const q=$('searchBox').value.trim().toLowerCase();
