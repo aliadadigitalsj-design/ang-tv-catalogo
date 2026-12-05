@@ -10,5 +10,60 @@
     "source": "https://www.france24.com/es/",
     "playback": "official-site",
     "enabled": true
+  },
+  {
+    "id": "dw-espanol",
+    "name": "DW Español en vivo",
+    "title": "DW Español en vivo",
+    "type": "live",
+    "category": "tv",
+    "url": "https://www.youtube.com/@dwespanol",
+    "description": "Canal oficial de Deutsche Welle en español. Se abre en YouTube.",
+    "playback": "official-site",
+    "enabled": true
+  },
+  {
+    "id": "aljazeera-live",
+    "name": "Al Jazeera English en vivo",
+    "title": "Al Jazeera English en vivo",
+    "type": "live",
+    "category": "tv",
+    "url": "https://www.aljazeera.com/video/live",
+    "description": "Transmisión en directo en el sitio oficial de Al Jazeera (inglés).",
+    "playback": "official-site",
+    "enabled": true
+  },
+  {
+    "id": "nasa-plus",
+    "name": "NASA+",
+    "title": "NASA+",
+    "type": "live",
+    "category": "tv",
+    "url": "https://plus.nasa.gov/",
+    "description": "Videos, documentales y transmisiones oficiales de NASA. Disponibilidad según programación.",
+    "playback": "official-site",
+    "enabled": true
+  },
+  {
+    "id": "peliculas-dominio-publico",
+    "name": "Películas clásicas de dominio público",
+    "title": "Películas clásicas de dominio público",
+    "type": "movie",
+    "category": "movies",
+    "url": "https://archivewatch.org/",
+    "description": "Catálogo de cine clásico que Archive Watch identifica como dominio público o libre para compartir; reproducción desde Internet Archive.",
+    "playback": "official-site",
+    "enabled": true
+  },
+  {
+    "id": "series-clasicas",
+    "name": "Series clásicas gratuitas",
+    "title": "Series clásicas gratuitas",
+    "type": "series",
+    "category": "series",
+    "url": "https://www.reruncentury.com/ia/",
+    "description": "Episodios clásicos de televisión indicados como dominio público, alojados en Internet Archive.",
+    "playback": "official-site",
+    "enabled": true
   }
 ]
